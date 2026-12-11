@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="Synthetic Horizons — a digital-art exhibition by Shijo Joy exploring the spaces between nature, code, and imagined worlds.">
+  <link rel="icon" href="favicon.gif">
+  <title>Synthetic Horizons — Shijo Joy</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #10110f;
+      --paper: #e9e9df;
+      --muted: #9c9e94;
+      --line: rgba(233, 233, 223, .18);
+      --acid: #d6ff3f;
+      --violet: #9f82ff;
+      --coral: #ff765e;
+      --cobalt: #617cff;
+      --gutter: clamp(1.25rem, 5vw, 5rem);
+      font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      background: var(--ink);
+      color: var(--paper);
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    a { color: inherit; }
+    button { font: inherit; }
+    ::selection { color: var(--ink); background: var(--acid); }
+    :focus-visible { outline: 2px solid var(--acid); outline-offset: 5px; }
+
+    .skip-link {
+      position: fixed;
+      z-index: 20;
+      top: 1rem;
+      left: 1rem;
+      padding: .8rem 1rem;
+      color: var(--ink);
+      background: var(--acid);
+      transform: translateY(-180%);
+    }
+    .skip-link:focus { transform: none; }
+
+    .site-header {
+      position: absolute;
+      z-index: 5;
+      top: 0;
+      left: 0;
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem var(--gutter);
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark, .nav-links a, .eyebrow, .micro, .filter-button, .card-meta,
+    .footer-meta, .dialog-kicker {
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .wordmark { display: flex; align-items: center; gap: .7rem; }
+    .wordmark-mark {
+      display: grid;
+      width: 1.7rem;
+      height: 1.7rem;
+      place-items: center;
+      border: 1px solid var(--acid);
+      border-radius: 50%;
+      color: var(--acid);
+      font-size: .75rem;
+    }
+    .nav-links { display: flex; gap: clamp(1rem, 3vw, 2.7rem); }
+    .nav-links a { color: var(--muted); transition: color .2s ease; }
+    .nav-links a:hover { color: var(--acid); }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: min(900px, 100svh);
+      min-height: max(680px, 100svh);
+      overflow: hidden;
+      align-items: end;
+      padding: 10rem var(--gutter) 4.5rem;
+      isolation: isolate;
+    }
+    .hero-art {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 68% 47%, rgba(122, 102, 233, .26), transparent 34%),
+        radial-gradient(ellipse at 38% 68%, rgba(214, 255, 63, .15), transparent 28%),
+        linear-gradient(125deg, #12151a 5%, #22252b 48%, #10110f 100%);
+    }
+    .hero-art::before, .hero-art::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+    }
+    .hero-art::before {
+      top: 10%;
+      left: 43%;
+      width: min(56vw, 760px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(233, 233, 223, .2);
+      border-radius: 50%;
+      box-shadow: 0 0 0 50px rgba(233, 233, 223, .018), 0 0 0 110px rgba(233, 233, 223, .016), inset 0 0 120px rgba(159, 130, 255, .13);
+      animation: orbit 32s linear infinite;
+    }
+    .hero-art::after {
+      top: 16%;
+      left: 54%;
+      width: min(31vw, 410px);
+      aspect-ratio: 1;
+      border-radius: 44% 56% 68% 32% / 39% 48% 52% 61%;
+      background:
+        radial-gradient(ellipse at 34% 31%, rgba(255,255,255,.82), transparent 2%),
+        radial-gradient(ellipse at 29% 27%, #d9ff7d 0, #89a740 7%, transparent 30%),
+        radial-gradient(ellipse at 67% 72%, #d65b68 0, #834990 24%, transparent 48%),
+        radial-gradient(ellipse at 50% 46%, #7384c9, #272947 58%, #14151d 74%);
+      filter: saturate(.9);
+      box-shadow: inset -40px -40px 90px rgba(0,0,0,.68), 0 0 100px rgba(159,130,255,.15);
+      transform: rotate(-17deg);
+      animation: float 9s ease-in-out infinite alternate;
+    }
+    .hero-grid {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      opacity: .14;
+      background-image: linear-gradient(rgba(233,233,223,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(233,233,223,.12) 1px, transparent 1px);
+      background-size: 9.5vw 9.5vw;
+      mask-image: linear-gradient(90deg, transparent, black 54%, black);
+    }
+    .hero-vignette {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(0deg, var(--ink) 0%, rgba(16,17,15,.1) 54%, rgba(16,17,15,.35) 100%), linear-gradient(90deg, var(--ink) 0%, transparent 75%);
+    }
+    .hero-copy { max-width: 900px; }
+    .eyebrow { color: var(--acid); }
+    .hero h1 {
+      margin: 1.3rem 0 1.6rem -.06em;
+      font-size: clamp(4.5rem, 13.8vw, 13rem);
+      font-weight: 800;
+      letter-spacing: -.085em;
+      line-height: .76;
+      text-transform: uppercase;
+    }
+    .hero h1 span { display: block; }
+    .hero h1 span:last-child { color: transparent; -webkit-text-stroke: 1px var(--paper); }
+    .hero-bottom {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .hero-intro { max-width: 27rem; color: #c1c2ba; font-size: clamp(.95rem, 1.4vw, 1.1rem); line-height: 1.65; }
+    .enter-link {
+      display: inline-flex;
+      min-height: 3.5rem;
+      align-items: center;
+      gap: 1.4rem;
+      padding: 0 1.25rem;
+      border: 1px solid var(--acid);
+      color: var(--acid);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color .2s ease, background .2s ease;
+    }
+    .enter-link:hover { color: var(--ink); background: var(--acid); }
+    .enter-link span:last-child { font-size: 1.3rem; }
+    .hero-index { position: absolute; top: 50%; right: var(--gutter); color: var(--muted); writing-mode: vertical-rl; }
+
+    .section { padding: clamp(5rem, 10vw, 9rem) var(--gutter); }
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.4rem;
+    }
+    .section-heading h2 {
+      margin: .7rem 0 0;
+      font-size: clamp(2.7rem, 6vw, 6rem);
+      letter-spacing: -.07em;
+      line-height: .9;
+      text-transform: uppercase;
+    }
+    .section-heading p { max-width: 18rem; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+    .filters { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 2.2rem; }
+    .filter-button {
+      padding: .65rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: color .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .filter-button:hover, .filter-button[aria-pressed="true"] { border-color: var(--acid); color: var(--ink); background: var(--acid); }
+    .art-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem 1.5rem; }
+    .art-card { grid-column: span 5; min-width: 0; }
+    .art-card:nth-child(4n + 2) { grid-column: 8 / span 5; margin-top: 8rem; }
+    .art-card:nth-child(4n + 3) { grid-column: 2 / span 5; margin-top: -3rem; }
+    .art-card:nth-child(4n + 4) { grid-column: 8 / span 5; margin-top: 4rem; }
+    .art-card[hidden] { display: none; }
+    .artwork-button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+    }
+    .art-visual {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      aspect-ratio: 1.16;
+      background-color: #222;
+      isolation: isolate;
+    }
+    .art-visual::after {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      border: 1px solid rgba(255,255,255,.13);
+      content: "";
+      pointer-events: none;
+    }
+    .art-card:nth-child(even) .art-visual { aspect-ratio: .94; }
+    .artwork-button:hover .art-visual::after { border-color: rgba(214,255,63,.75); }
+    .art-visual::before {
+      position: absolute;
+      z-index: 1;
+      top: var(--pointer-y, 50%);
+      left: var(--pointer-x, 50%);
+      width: 12rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.2), rgba(214,255,63,.08) 30%, transparent 70%);
+      content: "";
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      transition: opacity .25s ease;
+      pointer-events: none;
+    }
+    .artwork-button:hover .art-visual::before, .artwork-button:focus-visible .art-visual::before { opacity: 1; }
+    .art-shape, .art-orbit, .art-streak { position: absolute; display: block; pointer-events: none; }
+    .art--fracture {
+      background: radial-gradient(ellipse at 46% 52%, #777d44 0, #323727 22%, transparent 44%), linear-gradient(145deg, #272a26, #0d1110 72%);
+    }
+    .art--fracture .art-shape {
+      top: 18%; left: 31%; width: 43%; aspect-ratio: .78;
+      border-radius: 45% 55% 61% 39% / 48% 41% 59% 52%;
+      background: radial-gradient(ellipse at 33% 29%, #e5f79a, #a5b74c 20%, #414c31 47%, #141915 75%);
+      box-shadow: 28px 36px 68px #000b, inset -15px -15px 26px #090e0a;
+      transform: rotate(26deg);
+    }
+    .art--fracture .art-orbit { top: 9%; left: 17%; width: 68%; aspect-ratio: 1; border: 1px solid #e6edb288; border-radius: 50%; transform: rotate(-28deg) scaleY(.42); }
+    .art--fracture .art-streak { top: 61%; left: 8%; width: 83%; height: 1px; background: linear-gradient(90deg, transparent, #e1ef8f, transparent); transform: rotate(-19deg); }
+    .art--signal { background: radial-gradient(ellipse at 50% 48%, #483670, #171526 50%, #0c0d12 80%); }
+    .art--signal .art-shape {
+      top: 21%; left: 25%; width: 49%; aspect-ratio: 1;
+      border: 1px solid #b09bff; border-radius: 48% 52% 38% 62%;
+      background: radial-gradient(circle at 42% 38%, #ded2ff 0 2%, #9f82ff 3% 12%, #40346b 35%, transparent 70%);
+      box-shadow: 0 0 50px #9f82ff55, inset 0 0 35px #c7b7ff55;
+      transform: rotate(35deg);
+    }
+    .art--signal .art-orbit { top: 12%; left: 9%; width: 82%; aspect-ratio: 1; border: 1px solid #b3a5ff88; border-radius: 50%; transform: rotate(45deg) scaleY(.3); }
+    .art--signal .art-streak { top: 48%; left: 0; width: 100%; height: 1px; background: linear-gradient(90deg, transparent, #c0b3ff, transparent); }
+    .art--bloom { background: radial-gradient(ellipse at 53% 54%, #542d35, #20171b 48%, #10100f 84%); }
+    .art--bloom .art-shape {
+      top: 15%; left: 27%; width: 46%; aspect-ratio: .8;
+      border-radius: 50% 50% 45% 45%;
+      background: repeating-conic-gradient(from 2deg at 50% 68%, #ffad76 0 9deg, #cf566b 10deg 18deg, #552c4f 19deg 23deg);
+      clip-path: polygon(50% 0, 61% 35%, 98% 20%, 72% 54%, 100% 72%, 63% 70%, 50% 100%, 37% 70%, 0 72%, 28% 54%, 2% 20%, 39% 35%);
+      filter: drop-shadow(0 10px 24px #f86a6b55);
+      transform: rotate(-12deg);
+    }
+    .art--bloom .art-orbit { top: 24%; left: 19%; width: 62%; aspect-ratio: 1; border: 1px solid #ffa28288; border-radius: 50%; transform: rotate(-22deg) scaleY(.56); }
+    .art--bloom .art-streak { top: 74%; left: 14%; width: 72%; height: 1px; background: linear-gradient(90deg, transparent, #fa947b, transparent); }
+    .art--afterimage { background: linear-gradient(130deg, #19232d, #21384a 43%, #111415); }
+    .art--afterimage .art-shape {
+      top: 20%; left: 32%; width: 36%; aspect-ratio: .72;
+      border-radius: 48% 48% 42% 42%;
+      background: radial-gradient(ellipse at 36% 25%, #f4cba3, #bd8f80 24%, #526a76 58%, #18242e 78%);
+      box-shadow: -38px 12px 0 -7px #ff765e77, 42px -17px 0 -11px #d6ff3f66, 0 0 60px #7bb4cb44;
+      transform: rotate(13deg);
+    }
+    .art--afterimage .art-orbit { top: 9%; left: 13%; width: 74%; height: 82%; border: 1px solid #cce4dc66; border-radius: 50%; transform: rotate(24deg) scaleY(.52); }
+    .art--afterimage .art-streak { top: 60%; left: 3%; width: 94%; height: 1px; background: linear-gradient(90deg, transparent, #bce7e3, transparent); transform: rotate(9deg); }
+    .card-meta { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; color: var(--muted); }
+    .card-title { display: block; margin-top: .55rem; font-size: clamp(1.35rem, 2.5vw, 2.2rem); font-weight: 600; letter-spacing: -.045em; }
+    .artwork-button:hover .card-title { color: var(--acid); }
+    .artwork-button:hover .art-shape { transform: rotate(0) scale(1.04); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+    .empty-state { display: none; padding: 3rem 0; color: var(--muted); }
+    .empty-state.visible { display: block; }
+
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 10vw;
+      border-top: 1px solid var(--line);
+      background: #171815;
+    }
+    .about h2 { margin: .7rem 0; font-size: clamp(3rem, 7vw, 7rem); letter-spacing: -.08em; line-height: .86; text-transform: uppercase; }
+    .about-copy { max-width: 38rem; padding-top: 2.5rem; }
+    .about-copy p { margin: 0 0 1.5rem; color: #b8bab1; font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.75; }
+    .tool-list { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2rem 0; }
+    .tool-list span { padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: .72rem; }
+    .site-footer {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: 2rem var(--gutter) 2.5rem;
+      border-top: 1px solid var(--line);
+    }
+    .footer-meta { color: var(--muted); line-height: 1.8; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.3rem; }
+    .footer-links a { font-size: .75rem; text-decoration-color: #686a62; text-underline-offset: .3em; }
+    .footer-links a:hover { color: var(--acid); }
+
+    dialog {
+      width: min(58rem, calc(100% - 2rem));
+      max-height: min(90svh, 900px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--line);
+      color: var(--paper);
+      background: #171815;
+    }
+    dialog::backdrop { background: rgba(5,6,5,.82); backdrop-filter: blur(7px); }
+    .dialog-top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); }
+    .dialog-kicker { color: var(--acid); }
+    .icon-button { padding: .45rem .7rem; border: 1px solid var(--line); color: var(--paper); background: transparent; cursor: pointer; }
+    .dialog-art { display: block; width: 100%; aspect-ratio: 1.8; }
+    .dialog-content { display: grid; grid-template-columns: 1fr .8fr; gap: 2rem; padding: clamp(1.3rem, 4vw, 3rem); }
+    .dialog-content h2 { margin: .2rem 0 1rem; font-size: clamp(2.5rem, 7vw, 5rem); letter-spacing: -.07em; line-height: .9; }
+    .dialog-content p { color: #b8bab1; line-height: 1.7; }
+    .dialog-aside { padding-top: .35rem; }
+    .dialog-aside strong { display: block; margin-top: 1.4rem; color: var(--paper); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; }
+    .dialog-nav { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border-top: 1px solid var(--line); }
+    .dialog-nav button { border: 0; color: var(--acid); background: transparent; cursor: pointer; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .dialog-nav button:disabled { color: #65675f; cursor: not-allowed; }
+
+    @keyframes float { to { transform: translate3d(0, -18px, 0) rotate(-8deg); } }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) {
+      .site-header { padding-top: 1rem; padding-bottom: 1rem; }
+      .wordmark { font-size: .58rem; }
+      .nav-links { gap: .8rem; }
+      .nav-links a { font-size: .58rem; }
+      .hero { min-height: 720px; padding-bottom: 2.5rem; }
+      .hero-art::before { top: 17%; left: 18%; width: 100vw; }
+      .hero-art::after { top: 21%; left: 35%; width: 65vw; }
+      .hero h1 { font-size: clamp(4.2rem, 19vw, 8rem); }
+      .hero-bottom { align-items: start; flex-direction: column; gap: 1rem; }
+      .hero-intro { max-width: 22rem; }
+      .hero-index { top: 42%; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .section-heading p { max-width: 25rem; }
+      .art-grid { gap: 2.5rem 1rem; }
+      .art-card, .art-card:nth-child(4n + 2), .art-card:nth-child(4n + 3), .art-card:nth-child(4n + 4) { grid-column: span 6; margin-top: 0; }
+      .art-card:nth-child(even) { margin-top: 3rem !important; }
+      .art-visual, .art-card:nth-child(even) .art-visual { aspect-ratio: .82; }
+      .card-meta { font-size: .56rem; }
+      .card-title { font-size: 1.2rem; }
+      .about { grid-template-columns: 1fr; gap: .5rem; }
+      .about-copy { padding-top: 0; }
+      .site-footer { align-items: start; flex-direction: column; }
+      .dialog-art { aspect-ratio: 1.2; }
+      .dialog-content { grid-template-columns: 1fr; gap: .5rem; }
+    }
+    @media (max-width: 380px) {
+      .wordmark { gap: .4rem; letter-spacing: .07em; }
+      .nav-links { gap: .55rem; }
+      .nav-links a { letter-spacing: .08em; }
+      .card-meta { display: block; line-height: 1.7; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#exhibition">Skip to exhibition</a>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="Synthetic Horizons home"><span class="wordmark-mark">S</span> Shijo Joy / Digital works</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#exhibition">Index</a>
+      <a href="#about">About</a>
+      <a href="#colophon">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true"><div class="hero-grid"></div><div class="hero-vignette"></div></div>
+      <span class="hero-index micro">Independent digital exhibition&nbsp; / &nbsp;No. 001</span>
+      <div class="hero-copy">
+        <p class="eyebrow">A study in imagined worlds</p>
+        <h1 id="hero-title"><span>Synthetic</span><span>Horizons</span></h1>
+        <div class="hero-bottom">
+          <p class="hero-intro">Where natural forms meet machine-made futures. Four experiments in light, signal, and the beautiful things that live between.</p>
+          <a class="enter-link" href="#exhibition"><span>Enter exhibition</span><span aria-hidden="true">↘</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="exhibition" aria-labelledby="index-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">The collection / 2025—26</p><h2 id="index-title">Selected<br>realities</h2></div>
+        <p>Generative studies from an ongoing practice of building small worlds with code, image, and intuition.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter artworks by category">
+        <button class="filter-button" type="button" data-filter="all" aria-pressed="true">All works</button>
+        <button class="filter-button" type="button" data-filter="organic" aria-pressed="false">Organic</button>
+        <button class="filter-button" type="button" data-filter="signal" aria-pressed="false">Signal</button>
+        <button class="filter-button" type="button" data-filter="memory" aria-pressed="false">Memory</button>
+      </div>
+      <div class="art-grid" id="art-grid">
+        <article class="art-card" data-category="organic">
+          <button class="artwork-button" type="button" data-index="0" aria-label="View Fracture Field artwork details">
+            <span class="art-visual art--fracture" aria-hidden="true"><span class="art-orbit"></span><span class="art-shape"></span><span class="art-streak"></span></span>
+            <span class="card-meta"><span>01 / Organic systems</span><span>2026</span></span><span class="card-title">Fracture Field</span>
+          </button>
+        </article>
+        <article class="art-card" data-category="signal">
+          <button class="artwork-button" type="button" data-index="1" aria-label="View Soft Signal artwork details">
+            <span class="art-visual art--signal" aria-hidden="true"><span class="art-orbit"></span><span class="art-shape"></span><span class="art-streak"></span></span>
+            <span class="card-meta"><span>02 / Signal studies</span><span>2026</span></span><span class="card-title">Soft Signal</span>
+          </button>
+        </article>
+        <article class="art-card" data-category="organic">
+          <button class="artwork-button" type="button" data-index="2" aria-label="View Bloom Protocol artwork details">
+            <span class="art-visual art--bloom" aria-hidden="true"><span class="art-orbit"></span><span class="art-shape"></span><span class="art-streak"></span></span>
+            <span class="card-meta"><span>03 / Organic systems</span><span>2025</span></span><span class="card-title">Bloom Protocol</span>
+          </button>
+        </article>
+        <article class="art-card" data-category="memory">
+          <button class="artwork-button" type="button" data-index="3" aria-label="View Afterimage artwork details">
+            <span class="art-visual art--afterimage" aria-hidden="true"><span class="art-orbit"></span><span class="art-shape"></span><span class="art-streak"></span></span>
+            <span class="card-meta"><span>04 / Memory fragments</span><span>2025</span></span><span class="card-title">Afterimage</span>
+          </button>
+        </article>
+      </div>
+      <p class="empty-state" id="empty-state" role="status">No works in this category yet.</p>
+    </section>
+
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div><p class="eyebrow">Artist / Engineer</p><h2 id="about-title">Between<br>worlds.</h2></div>
+      <div class="about-copy">
+        <p>I'm Shijo Joy, a DevOps and cloud engineer drawn to the expressive side of systems. Synthetic Horizons is a playful counterpoint to infrastructure work: a place to treat code as material and the browser as a canvas.</p>
+        <p>These images are generated entirely in the page with layered gradients and geometry—no remote image service, no heavy framework, just a few rules finding their way into something almost organic.</p>
+        <div class="tool-list" aria-label="Tools"><span>CSS</span><span>Generative form</span><span>Web experiments</span><span>Open web</span></div>
+        <a class="enter-link" href="myresume.pdf" download="Shijo_Joy_Resume.pdf"><span>View résumé</span><span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="colophon">
+    <div class="footer-meta">Synthetic Horizons / Edition 001<br>Designed &amp; made by Shijo Joy / 2026</div>
+    <nav class="footer-links" aria-label="Contact and social links">
+      <a href="https://github.com/shijojoy220" target="_blank" rel="noreferrer">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/shijo-joy-892a4891" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+      <a href="mailto:shijojoy220@gmail.com">Email ↗</a>
+    </nav>
+    <div class="footer-meta">Made for the open web</div>
+  </footer>
+
+  <dialog id="artwork-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-top"><span class="dialog-kicker" id="dialog-kicker">Artwork / 01</span><button class="icon-button" type="button" id="close-dialog" aria-label="Close artwork details">Close ×</button></div>
+    <div class="dialog-art" id="dialog-art" aria-hidden="true"></div>
+    <div class="dialog-content">
+      <div><h2 id="dialog-title"></h2><p id="dialog-description"></p></div>
+      <div class="dialog-aside"><strong>Process</strong><p id="dialog-process"></p><strong>Technical notes</strong><p id="dialog-tech"></p></div>
+    </div>
+    <div class="dialog-nav"><button type="button" id="previous-artwork">← Previous</button><button type="button" id="next-artwork">Next →</button></div>
+  </dialog>
+
+  <script>
+    (() => {
+      const artworks = [
+        {
+          title: "Fracture Field",
+          category: "Organic systems / 2026",
+          className: "art--fracture",
+          description: "A mineral-like form drifts through a field that feels both geological and entirely invented. Its orbit sketches a boundary that the object never quite obeys.",
+          process: "A single irregular silhouette, orbit geometry, and a narrow spectrum of moss and mineral light.",
+          tech: "Layered CSS radial gradients, clipped shapes, and a softly animated orbital line."
+        },
+        {
+          title: "Soft Signal",
+          category: "Signal studies / 2026",
+          className: "art--signal",
+          description: "A transmission made visible: concentric traces gather around a quiet point of light, then dissolve into the violet noise around it.",
+          process: "Signal rings and a luminous core were composed to suggest a message that is almost, but not quite, received.",
+          tech: "CSS gradients and elliptical borders with a restrained violet palette."
+        },
+        {
+          title: "Bloom Protocol",
+          category: "Organic systems / 2025",
+          className: "art--bloom",
+          description: "An algorithmic flower opens somewhere between the botanical and the synthetic. Repetition gives it structure; small imperfections make it feel alive.",
+          process: "Petal geometry was reduced to a repeating radial rhythm, set against a warm, low-light atmosphere.",
+          tech: "Conic gradients, polygon clipping, and layered radial color fields."
+        },
+        {
+          title: "Afterimage",
+          category: "Memory fragments / 2025",
+          className: "art--afterimage",
+          description: "A form suspended in the half-second after a flash. Offset shadows hold the colors of something already fading from view.",
+          process: "A cool atmosphere and three offset silhouettes suggest motion without showing its source.",
+          tech: "CSS drop shadows, translucent layers, and elliptical orbit geometry."
+        }
+      ];
+
+      const dialog = document.querySelector("#artwork-dialog");
+      const dialogArt = document.querySelector("#dialog-art");
+      let activeIndex = 0;
+
+      function showArtwork(index) {
+        activeIndex = (index + artworks.length) % artworks.length;
+        const artwork = artworks[activeIndex];
+        document.querySelector("#dialog-title").textContent = artwork.title;
+        document.querySelector("#dialog-kicker").textContent = `Artwork / ${String(activeIndex + 1).padStart(2, "0")} — ${artwork.category}`;
+        document.querySelector("#dialog-description").textContent = artwork.description;
+        document.querySelector("#dialog-process").textContent = artwork.process;
+        document.querySelector("#dialog-tech").textContent = artwork.tech;
+        dialogArt.className = `dialog-art art-visual ${artwork.className}`;
+        dialogArt.replaceChildren();
+        ["art-orbit", "art-shape", "art-streak"].forEach((className) => {
+          const shape = document.createElement("span");
+          shape.className = className;
+          dialogArt.append(shape);
+        });
+        document.querySelector("#previous-artwork").disabled = activeIndex === 0;
+        document.querySelector("#next-artwork").disabled = activeIndex === artworks.length - 1;
+      }
+
+      document.querySelectorAll(".artwork-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          showArtwork(Number(button.dataset.index));
+          dialog.showModal();
+        });
+      });
+
+      document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
+      document.querySelector("#previous-artwork").addEventListener("click", () => showArtwork(activeIndex - 1));
+      document.querySelector("#next-artwork").addEventListener("click", () => showArtwork(activeIndex + 1));
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+
+      document.querySelectorAll(".filter-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const filter = button.dataset.filter;
+          let visibleCount = 0;
+          document.querySelectorAll(".art-card").forEach((card) => {
+            const visible = filter === "all" || card.dataset.category === filter;
+            card.hidden = !visible;
+            if (visible) visibleCount += 1;
+          });
+          document.querySelectorAll(".filter-button").forEach((filterButton) => {
+            filterButton.setAttribute("aria-pressed", String(filterButton === button));
+          });
+          document.querySelector("#empty-state").classList.toggle("visible", visibleCount === 0);
+        });
+      });
+
+      document.querySelectorAll(".art-visual").forEach((visual) => {
+        visual.addEventListener("pointermove", (event) => {
+          const bounds = visual.getBoundingClientRect();
+          visual.style.setProperty("--pointer-x", `${event.clientX - bounds.left}px`);
+          visual.style.setProperty("--pointer-y", `${event.clientY - bounds.top}px`);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
