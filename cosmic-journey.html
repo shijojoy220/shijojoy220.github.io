@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="A photographic journey from one home on Earth to the edge of the galaxy.">
+  <title>The Long Way Out — Shijo Joy</title>
+  <link rel="icon" href="favicon.gif">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #f5f1e8;
+      --muted: #d3d0c8;
+      --acid: #ddedaa;
+      --gutter: clamp(1.25rem, 5vw, 5rem);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--paper);
+      background: #10110f;
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--acid); outline-offset: 5px; }
+    ::selection { color: #10110f; background: var(--acid); }
+
+    .skip-link {
+      position: fixed;
+      z-index: 20;
+      top: 1rem;
+      left: 1rem;
+      padding: .8rem 1rem;
+      color: #10110f;
+      background: var(--acid);
+      transform: translateY(-180%);
+    }
+    .skip-link:focus { transform: none; }
+
+    .topbar {
+      position: fixed;
+      z-index: 10;
+      inset: 0 0 auto;
+      display: flex;
+      height: 4.5rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--gutter);
+      border-bottom: 1px solid rgba(255,255,255,.17);
+      background: linear-gradient(#10110f88, transparent);
+      font-size: .67rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .topbar a { text-decoration: none; pointer-events: auto; }
+    .topbar a:hover { color: var(--acid); }
+    .progress-track {
+      position: fixed;
+      z-index: 11;
+      inset: 0 0 auto;
+      height: 2px;
+      background: transparent;
+    }
+    .progress-bar { display: block; width: 0; height: 100%; background: var(--acid); }
+    .chapter-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .chapter {
+      position: relative;
+      display: grid;
+      min-height: 100svh;
+      overflow: hidden;
+      align-items: end;
+      padding: 8rem var(--gutter) clamp(2.5rem, 8vh, 5.5rem);
+      isolation: isolate;
+      background: #252724;
+    }
+    .chapter-photo {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(var(--zoom, 1.12));
+      opacity: var(--scene-opacity, 1);
+      transition: transform .18s linear;
+      will-change: transform;
+    }
+    .chapter-shade {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(9,11,12,.56), transparent 82%),
+        linear-gradient(0deg, rgba(9,11,12,.67), transparent 72%);
+      opacity: var(--scene-opacity, 1);
+    }
+    .chapter-content { width: min(52rem, 100%); }
+    .chapter-kicker {
+      margin: 0 0 1.3rem;
+      color: var(--acid);
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+    h1, h2 {
+      max-width: 12ch;
+      margin: 0;
+      font-size: clamp(4rem, 11vw, 10rem);
+      font-weight: 650;
+      letter-spacing: -.085em;
+      line-height: .78;
+      text-wrap: balance;
+      text-transform: uppercase;
+      text-shadow: 0 4px 38px #0005;
+    }
+    .chapter-description {
+      max-width: 31rem;
+      margin: 1.6rem 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      line-height: 1.65;
+      text-shadow: 0 2px 14px #000a;
+    }
+    .chapter-footer {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-top: 2rem;
+      color: #eeece4c9;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .chapter-footer::before { width: 2.4rem; height: 1px; background: var(--acid); content: ""; }
+    .chapter-nav {
+      position: absolute;
+      right: var(--gutter);
+      bottom: 3rem;
+      display: flex;
+      gap: .65rem;
+    }
+    .chapter-nav a {
+      display: grid;
+      width: 2.7rem;
+      height: 2.7rem;
+      place-items: center;
+      border: 1px solid #ffffff88;
+      border-radius: 50%;
+      color: white;
+      text-decoration: none;
+      transition: color .2s ease, background .2s ease;
+    }
+    .chapter-nav a:hover { color: #10110f; background: var(--paper); }
+    .chapter-nav .disabled { opacity: .35; pointer-events: none; }
+    .image-credit {
+      position: absolute;
+      right: var(--gutter);
+      bottom: 1rem;
+      color: #ffffffa8;
+      font-size: .62rem;
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+    .image-credit:hover { color: white; text-decoration: underline; }
+    .end-card {
+      min-height: 74svh;
+      align-items: center;
+      text-align: center;
+      background: #151612;
+    }
+    .end-card .chapter-content { margin: 0 auto; }
+    .end-card h2 { max-width: none; font-size: clamp(3rem, 8vw, 7rem); line-height: .92; }
+    .end-card .chapter-description { margin-inline: auto; }
+    .end-card nav { display: flex; justify-content: center; gap: 1.2rem; margin-top: 2rem; }
+    .end-card nav a { color: var(--acid); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+
+    @media (max-width: 650px) {
+      .topbar { height: 3.8rem; font-size: .57rem; letter-spacing: .1em; }
+      .chapter { min-height: 92svh; min-height: 92vh; padding-bottom: 7rem; }
+      h1, h2 { font-size: clamp(3.9rem, 16vw, 6.7rem); }
+      .chapter-nav { bottom: 2.4rem; }
+      .image-credit { bottom: .7rem; max-width: 50%; text-align: right; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .chapter-photo { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#chapter-1">Skip to the journey</a>
+  <div class="progress-track" aria-hidden="true"><span class="progress-bar" id="progress-bar"></span></div>
+  <header class="topbar">
+    <a href="#chapter-1">The Long Way Out</a>
+    <span class="chapter-count" id="chapter-count" aria-live="polite">01 / 09</span>
+  </header>
+
+  <main id="journey">
+    <section class="chapter" id="chapter-1" data-chapter="01">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="A warmly lit modern home at dusk" fetchpriority="high">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">01 / The beginning</p>
+        <h1>One small light.</h1>
+        <p class="chapter-description">A house at the edge of evening. A single window, a whole life inside it. Every journey outward begins somewhere close.</p>
+        <p class="chapter-footer">Home / 6:42 PM</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a class="disabled" href="#chapter-1" aria-label="First chapter">↑</a><a href="#chapter-2" aria-label="Next chapter">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/house-at-dusk" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+
+    <section class="chapter" id="chapter-2" data-chapter="02">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="A city seen from above as its streets begin to glow at dusk" loading="lazy">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">02 / The neighborhood</p>
+        <h2>One light<br>among many.</h2>
+        <p class="chapter-description">The roofline opens into streets and blocks. Our house is still here, but from this height, every window becomes part of a shared constellation.</p>
+        <p class="chapter-footer">Town / 4 kilometers out</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a href="#chapter-1" aria-label="Previous chapter">↑</a><a href="#chapter-3" aria-label="Next chapter">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/aerial-town" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+
+    <section class="chapter" id="chapter-3" data-chapter="03">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="Sunlit sea and coastline viewed from above" loading="lazy">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">03 / Land and sea</p>
+        <h2>Edges soften.</h2>
+        <p class="chapter-description">Roads turn to threads. The coast draws a slow line between land and water, and familiar borders begin to disappear.</p>
+        <p class="chapter-footer">Coastline / 800 kilometers out</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a href="#chapter-2" aria-label="Previous chapter">↑</a><a href="#chapter-4" aria-label="Next chapter">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/aerial-ocean" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+
+    <section class="chapter" id="chapter-4" data-chapter="04">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="Earth seen from orbit, illuminated against the darkness of space" loading="lazy">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">04 / The blue world</p>
+        <h2>Our whole<br>world.</h2>
+        <p class="chapter-description">Cloud, ocean, continent. Everything we have ever known fits inside one delicate blue horizon.</p>
+        <p class="chapter-footer">Earth / 12,742 kilometers across</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a href="#chapter-3" aria-label="Previous chapter">↑</a><a href="#chapter-5" aria-label="Next chapter">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/earth-from-space" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+
+    <section class="chapter" id="chapter-5" data-chapter="05">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="The curved blue edge of Earth above the atmosphere" loading="lazy">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">05 / A near neighbor</p>
+        <h2>Two worlds<br>in silence.</h2>
+        <p class="chapter-description">The Moon comes into view. Between these two familiar worlds, the distance is vast—and suddenly visible.</p>
+        <p class="chapter-footer">Earth + Moon / 384,400 kilometers apart</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a href="#chapter-4" aria-label="Previous chapter">↑</a><a href="#chapter-6" aria-label="Next chapter">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/earth-from-space" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+
+    <section class="chapter" id="chapter-6" data-chapter="06">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="A planet floating in the dark, a glimpse of the worlds beyond Earth" loading="lazy">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">06 / The solar neighborhood</p>
+        <h2>Worlds<br>around a star.</h2>
+        <p class="chapter-description">Our Sun is no longer a point of light. It is the center of a family of planets, each following its own quiet path.</p>
+        <p class="chapter-footer">Solar system / 8 planets</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a href="#chapter-5" aria-label="Previous chapter">↑</a><a href="#chapter-7" aria-label="Next chapter">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/planets-space" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+
+    <section class="chapter" id="chapter-7" data-chapter="07">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="A dark star field scattered with distant points of light" loading="lazy">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">07 / The stellar neighborhood</p>
+        <h2>Our star<br>among stars.</h2>
+        <p class="chapter-description">The Sun becomes one warm point among billions. The map grows larger than any journey we could take.</p>
+        <p class="chapter-footer">Local stars / 4.2 light-years to our nearest neighbor</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a href="#chapter-6" aria-label="Previous chapter">↑</a><a href="#chapter-8" aria-label="Next chapter">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/star-field" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+
+    <section class="chapter" id="chapter-8" data-chapter="08">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="A luminous nebula and dense field of stars in deep space" loading="lazy">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">08 / The Milky Way</p>
+        <h2>A home<br>in the dark.</h2>
+        <p class="chapter-description">Our solar neighborhood sits inside a vast spiral of stars, dust, and light. The house is still there—just unimaginably far away.</p>
+        <p class="chapter-footer">Milky Way / about 100,000 light-years wide</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a href="#chapter-7" aria-label="Previous chapter">↑</a><a href="#chapter-9" aria-label="Next chapter">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/milky-way" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+
+    <section class="chapter" id="chapter-9" data-chapter="09">
+      <img class="chapter-photo" src="https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="A deep field of distant stars and galaxies against black space" loading="lazy">
+      <div class="chapter-shade"></div>
+      <div class="chapter-content">
+        <p class="chapter-kicker">09 / Further still</p>
+        <h2>And then,<br>the unknown.</h2>
+        <p class="chapter-description">The galaxy becomes one faint smudge in a deeper field. For a moment, the scale is too large to hold—and that is part of the wonder.</p>
+        <p class="chapter-footer">Deep space / Keep looking up</p>
+      </div>
+      <nav class="chapter-nav" aria-label="Journey chapters"><a href="#chapter-8" aria-label="Previous chapter">↑</a><a href="#colophon" aria-label="Finish the journey">↓</a></nav>
+      <a class="image-credit" href="https://unsplash.com/s/photos/deep-space-galaxy" target="_blank" rel="noreferrer">Photographic reference / Unsplash ↗</a>
+    </section>
+  </main>
+
+  <footer class="chapter end-card" id="colophon">
+    <div class="chapter-content">
+      <p class="chapter-kicker">The Long Way Out / 2026</p>
+      <h2>Still a part<br>of it all.</h2>
+      <p class="chapter-description">A small journey from one home to the edge of what we can imagine. Made by Shijo Joy.</p>
+      <nav aria-label="More from Shijo Joy">
+        <a href="#chapter-1">Begin again ↑</a>
+        <a href="https://github.com/shijojoy220" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a href="mailto:shijojoy220@gmail.com">Contact ↗</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const chapters = [...document.querySelectorAll(".chapter[data-chapter]")];
+      const count = document.querySelector("#chapter-count");
+      const progress = document.querySelector("#progress-bar");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) count.textContent = `${entry.target.dataset.chapter} / ${String(chapters.length).padStart(2, "0")}`;
+        }
+      }, { threshold: 0.55 });
+
+      chapters.forEach((chapter) => observer.observe(chapter));
+
+      let queued = false;
+      function updateJourney() {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = `${scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0}%`;
+
+        if (!reducedMotion.matches) {
+          for (const chapter of chapters) {
+            const rect = chapter.getBoundingClientRect();
+            const progressThrough = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
+            const sceneOpacity = Math.min(1, progressThrough * 2, (1 - progressThrough) * 2);
+            chapter.style.setProperty("--scene-opacity", sceneOpacity.toFixed(3));
+            chapter.querySelector(".chapter-photo").style.setProperty("--zoom", (1.22 - progressThrough * 0.16).toFixed(3));
+          }
+        }
+        queued = false;
+      }
+
+      window.addEventListener("scroll", () => {
+        if (!queued) {
+          window.requestAnimationFrame(updateJourney);
+          queued = true;
+        }
+      }, { passive: true });
+      window.addEventListener("resize", updateJourney);
+      updateJourney();
+    })();
+  </script>
+</body>
+</html>
